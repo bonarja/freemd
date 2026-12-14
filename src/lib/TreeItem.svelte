@@ -1,6 +1,7 @@
 <script>
   import TreeItem from './TreeItem.svelte';
   import Icon from './Icon.svelte';
+  import { isExpanded, setExpanded } from './treeState.svelte.js';
 
   let {
     node,
@@ -19,14 +20,13 @@
 
   const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'avif']);
 
-  let toggled = $state(null);
   let renaming = $state(false);
   let draftName = $state('');
   let creatingIn = $state(false);
   let newName = $state('');
   let dropActive = $state(false);
 
-  const expanded = $derived(toggled ?? depth === 0);
+  const expanded = $derived(isExpanded(node.path, depth));
   const isContainer = $derived(node.type === 'folder');
   const isImage = $derived(IMAGE_EXTS.has(node.ext));
   const iconName = $derived(
@@ -67,7 +67,7 @@
       onopen?.(node);
       return;
     }
-    toggled = !expanded;
+    setExpanded(node.path, !expanded);
   }
 
   // El action sheet pide renombrar esta entrada: abre el input en línea.
@@ -91,7 +91,7 @@
   }
 
   function startCreateIn() {
-    toggled = true;
+    setExpanded(node.path, true);
     newName = '';
     creatingIn = true;
   }
@@ -174,7 +174,7 @@
   </button>
   {#if isContainer}
     <button class="del add-note" title="New note inside" onclick={startCreateIn}>
-      <Icon name="note-plus" size={13} />
+      <Icon name="plus" size={13} />
     </button>
   {/if}
   <button class="del" title="Rename" onclick={startRenaming}>

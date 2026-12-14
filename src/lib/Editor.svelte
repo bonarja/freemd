@@ -120,6 +120,14 @@
     setTimeout(() => btn.classList.remove('copied'), 1400);
   }
 
+  // El listener se adjunta como action (no como onclick en la marca) para no
+  // activar las reglas a11y del <article>: el article no es interactivo, los
+  // que responden son los botones .code-copy que morphdom recrea dentro.
+  function delegateCopyClicks(node) {
+    node.addEventListener('click', handleCodeCopy);
+    return { destroy: () => node.removeEventListener('click', handleCodeCopy) };
+  }
+
   function escapeHtml(text) {
     return text.replace(
       /[&<>]/g,
@@ -384,7 +392,7 @@
     {/if}
     {#if mode !== 'edit'}
       <div class="preview-wrap" class:half={mode === 'split'} bind:this={previewEl}>
-        <article class="preview" bind:this={previewArticleEl} onclick={handleCodeCopy}></article>
+        <article class="preview" bind:this={previewArticleEl} use:delegateCopyClicks></article>
       </div>
     {/if}
     {#if panelOpen && isMobile}

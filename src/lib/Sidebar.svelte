@@ -2,6 +2,7 @@
   import { fly } from 'svelte/transition';
   import TreeItem from './TreeItem.svelte';
   import Icon from './Icon.svelte';
+  import { collapseAll } from './treeState.svelte.js';
 
   let {
     tree,
@@ -156,11 +157,10 @@
       </button>
       <button
         class="icon-btn"
-        title="Add resource to current note"
-        onclick={() => onpick?.()}
-        disabled={uploadDir === null}
+        title="Collapse all folders"
+        onclick={() => collapseAll(sortedTree)}
       >
-        <Icon name="upload" size={16} />
+        <Icon name="collapse-all" size={16} />
       </button>
 
       {#if sortMenu}
