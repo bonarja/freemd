@@ -901,6 +901,87 @@ textarea.code {
   line-height: 1.6;
 }
 
+/* Botón de copiar en bloques de código del preview: fuera del <pre> para no
+   desplazarse con su scroll horizontal; aparece al pasar el cursor. El pin es
+   un ancla sticky de altura 0: al scrollear un bloque largo el botón queda
+   pegado a 8px del borde superior del scroll mientras el bloque esté visible. */
+.preview .code-block {
+  position: relative;
+  /* El ritmo vertical era el margen 1em del UA sobre <pre>; se traslada al
+     wrapper para que la ancla sticky arranque en el borde del recuadro. */
+  margin: 1em 0;
+}
+
+.preview .code-block pre {
+  margin: 0;
+}
+
+/* top:0: el offset de 8px lo aporta el botón (absolute top:8), así en reposo
+   y pegado queda a 8px del borde de referencia (recuadro / viewport). */
+.preview .code-copy-pin {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 0;
+  z-index: 1;
+}
+
+.preview .code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--fg-dim);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.preview .code-block:hover .code-copy,
+.preview .code-copy:focus-visible {
+  opacity: 1;
+}
+
+.preview .code-copy:hover {
+  color: var(--fg-bright);
+  background: #3a3f4b;
+}
+
+.preview .code-copy .ico-done {
+  display: none;
+}
+
+.preview .code-copy.copied {
+  opacity: 1;
+  color: var(--green);
+}
+
+.preview .code-copy.copied .ico-copy {
+  display: none;
+}
+
+.preview .code-copy.copied .ico-done {
+  display: block;
+}
+
+/* Sin hover en táctil: el botón se muestra siempre. */
+@media (hover: none) {
+  .preview .code-copy {
+    opacity: 0.85;
+  }
+}
+
 .preview pre code {
   padding: 0;
   background: none;

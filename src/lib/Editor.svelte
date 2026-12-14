@@ -98,6 +98,28 @@
     morphdom(root, fresh, { childrenOnly: true });
   });
 
+  // Delegación: morphdom recrea los nodos del preview, así que el botón de
+  // copiar no puede tener su propio listener; se resuelve en el article.
+  async function handleCodeCopy(event) {
+    const btn = event.target?.closest?.('.code-copy');
+    if (!btn) return;
+    const text = btn.closest('.code-block')?.querySelector('pre')?.textContent ?? '';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    btn.classList.add('copied');
+    setTimeout(() => btn.classList.remove('copied'), 1400);
+  }
+
   function escapeHtml(text) {
     return text.replace(
       /[&<>]/g,
@@ -362,7 +384,7 @@
     {/if}
     {#if mode !== 'edit'}
       <div class="preview-wrap" class:half={mode === 'split'} bind:this={previewEl}>
-        <article class="preview" bind:this={previewArticleEl}></article>
+        <article class="preview" bind:this={previewArticleEl} onclick={handleCodeCopy}></article>
       </div>
     {/if}
     {#if panelOpen && isMobile}
