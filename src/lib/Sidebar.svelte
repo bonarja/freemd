@@ -2,6 +2,7 @@
   import { fly } from 'svelte/transition';
   import TreeItem from './TreeItem.svelte';
   import Icon from './Icon.svelte';
+  import { searchShortcut } from './platform.js';
   import { collapseAll } from './treeState.svelte.js';
 
   let {
@@ -12,6 +13,7 @@
     createRequest = 0,
     isMobile = false,
     renameTarget = null,
+    onsearch,
     onopen,
     oncreate,
     onpick,
@@ -139,6 +141,9 @@
   <div class="side-head">
     <span class="brand">free<span class="brand-md">md</span></span>
     <div class="head-actions">
+      <button class="icon-btn" title={`Search notes (${searchShortcut})`} onclick={() => onsearch?.()}>
+        <Icon name="search" size={16} />
+      </button>
       <button
         class="sort-btn sort-menu-root"
         class:open={sortMenu}
@@ -146,7 +151,7 @@
         aria-expanded={sortMenu}
         onclick={() => (sortMenu = !sortMenu)}
       >
-        Sort by
+        Sort
         <Icon name="chevron-down" size={11} />
       </button>
       <button class="icon-btn" title="New note" onclick={() => startCreating('note')}>

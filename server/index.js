@@ -6,6 +6,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { exportMarkdown } from './export/index.js';
+import { fileLabels, isNoteName } from './labels.js';
+import { createSearcher } from './search.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
@@ -21,8 +23,6 @@ const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', '
 
 const IGNORED = new Set(['node_modules', '.git', '.DS_Store']);
 const MAX_DEPTH = 6;
-
-const isNoteName = (name) => name.endsWith('-md');
 
 function safeJoin(root, rel = '') {
   const abs = path.resolve(root, rel);
@@ -46,24 +46,6 @@ function slug(input) {
 
 function toRelUrl(relPath) {
   return relPath.split('/').map(encodeURIComponent).join('/');
-}
-
-// Nombre visible de un archivo: las notas (index.md dentro de carpeta *-md)
-// se muestran como `nota.md`; `dir` es la ruta de carpetas para el breadcrumb.
-function fileLabels(rel) {
-  const parts = rel.split('/');
-  const name = parts[parts.length - 1];
-  const parent = parts.length >= 2 ? parts[parts.length - 2] : '';
-  if (/^index\.md$/i.test(name) && parent.endsWith('-md')) {
-    return {
-      name: `${parent.slice(0, -3)}.md`,
-      dir: parts.length >= 3 ? `${parts.slice(0, -2).join('/')}/` : ''
-    };
-  }
-  return {
-    name,
-    dir: parts.length >= 2 ? `${parts.slice(0, -1).join('/')}/` : ''
-  };
 }
 
 // Fechas (ms) de un nodo: mtime para «Updated», birthtime para «Created»
@@ -134,6 +116,7 @@ async function buildTree(absDir, relDir = '', depth = 0) {
 
 export function createApp(root) {
   const app = express();
+  const searcher = createSearcher(root);
   const wrap = (handler) => (req, res, next) =>
     Promise.resolve(handler(req, res, next)).catch(next);
   const json = express.json({ limit: '2mb' });
@@ -142,6 +125,10 @@ export function createApp(root) {
 
   app.get('/api/tree', wrap(async (req, res) => {
     res.json({ root, tree: await buildTree(root) });
+  }));
+
+  app.get('/api/search', wrap(async (req, res) => {
+    res.json({ results: await searcher.search(String(req.query.q ?? '')) });
   }));
 
   app.get('/api/file', wrap(async (req, res) => {

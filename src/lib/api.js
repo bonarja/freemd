@@ -19,6 +19,18 @@ const json = (body) => ({
 
 export const getTree = () => request('/api/tree');
 
+export async function searchNotes(query, signal) {
+  const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal });
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+  if (!response.ok) throw new Error(data?.error ?? `Error ${response.status}`);
+  return data.results ?? [];
+}
+
 export const readFile = (path) => request(`/api/file?path=${encodeURIComponent(path)}`);
 
 export const saveFile = (path, content) =>

@@ -3,6 +3,7 @@
   import Editor from './lib/Editor.svelte';
   import Icon from './lib/Icon.svelte';
   import ActionSheet from './lib/ActionSheet.svelte';
+  import SearchPalette from './lib/SearchPalette.svelte';
   import * as api from './lib/api.js';
   import { untrack } from 'svelte';
   import { router, navigate, pathToUrl, urlToCandidates } from './lib/router.svelte.js';
@@ -37,6 +38,7 @@
   let nodeSheet = $state(null);
   let renameTarget = $state(null);
   let folderPickerNode = $state(null);
+  let paletteOpen = $state(false);
 
   const nodeSheetActions = $derived.by(() => {
     if (!nodeSheet) return [];
@@ -453,6 +455,11 @@
   }
 
   function handleKeydown(event) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      paletteOpen = !paletteOpen;
+      return;
+    }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
       event.preventDefault();
       save();
@@ -494,6 +501,7 @@
       {createRequest}
       {isMobile}
       {renameTarget}
+      onsearch={() => (paletteOpen = true)}
       onopen={openNode}
       oncreate={handleCreate}
       onpick={pickUpload}
@@ -558,6 +566,12 @@
       title={`Move "${folderPickerNode.name}"`}
       actions={folderPickerActions}
       onclose={() => (folderPickerNode = null)}
+    />
+  {/if}
+  {#if paletteOpen}
+    <SearchPalette
+      onopen={(node) => openNode(node)}
+      onclose={() => (paletteOpen = false)}
     />
   {/if}
   <input type="file" hidden bind:this={fileInput} onchange={handleFileChange} />

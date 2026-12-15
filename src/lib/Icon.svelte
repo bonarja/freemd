@@ -72,5 +72,8 @@
   {:else if name === 'collapse-all'}
     <path d="m7 20 5-5 5 5" />
     <path d="m7 4 5 5 5-5" />
+  {:else if name === 'search'}
+    <circle cx="11" cy="11" r="7" />
+    <path d="m21 21-4.35-4.35" />
   {/if}
 </svg>
